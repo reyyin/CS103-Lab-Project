@@ -2,7 +2,16 @@
 
 A C++ terminal game for our CS 103 portfolio project. The project uses inheritance and polymorphism to support different player types.
 
-The current milestone is class and header-file design. The next milestone is a playable terminal game.
+The game is complete and playable: you can play against a random computer or a smart (nim-sum) computer.
+
+## Build and Run
+
+```bash
+make
+./nim
+```
+
+Without `make`: `g++ -std=c++17 -Wall *.cpp -o nim`. Run `make clean` to remove build files.
 
 ## Core Goal
 
@@ -45,7 +54,7 @@ The starting sizes are fixed for the basic version. Human moves are chosen by th
 | `HumanPlayer` | Implements `chooseMove()` using keyboard input | Core |
 | `RandomPlayer` | Implements `chooseMove()` by randomly choosing a nonempty pile and a valid amount | Core |
 | `NimGame` | Stores the piles, displays the board, validates moves, manages turns, and checks for a winner | Core |
-| `SmartPlayer` | Declares the same interface for a future nim-sum strategy | Optional implementation |
+| `SmartPlayer` | Implements `chooseMove()` using the nim-sum strategy | Extension |
 
 `HumanPlayer`, `RandomPlayer`, and `SmartPlayer` inherit from `Player`.
 
@@ -69,26 +78,20 @@ Players choose moves. `NimGame` validates the move and updates the piles.
 
 `NimGame` stores a `std::vector<int>` for the piles, two `Player*` pointers, and the current player's index. The player objects are created in `main()` and stay alive for the game; `NimGame` does not delete them.
 
-## Optional Smart Computer
+## Smart Computer
 
-We will keep `SmartPlayer.h` as an interface for a possible future computer opponent using nim-sum (XOR).
+`SmartPlayer` uses the nim-sum strategy. It XORs all the pile sizes together; if the result is not 0, it shrinks one pile so the nim-sum becomes 0, which is a winning move. If the nim-sum is already 0, no winning move exists, so it takes one stone from the largest pile.
 
-**Implementing the smart strategy is optional for our planned project scope.** The basic game should compile and run using only the human and random players. Until its implementation is complete, `SmartPlayer` will not be instantiated or offered as an opponent.
+At the start of the game, choose **1** for the random computer or **2** for the smart computer.
 
-## Development Plan
+## Files
 
-1. Finalize the class interfaces and header files.
-2. Implement the initial piles and board display in `NimGame.cpp`.
-3. Implement human input and random computer moves.
-4. Complete move validation, turn switching, and winner detection.
-5. Connect the game in `main.cpp` and check a full game, including invalid input.
-6. If time allows, implement and add the smart opponent.
-
-The core implementation files will be `HumanPlayer.cpp`, `RandomPlayer.cpp`, `NimGame.cpp`, and `main.cpp`, alongside their existing headers. `Player.h` already contains its virtual destructor and does not need a separate implementation file.
-
-## Out of Scope for the Basic Version
-
-- Computer-vs-computer simulations and win-rate statistics
-- Custom or randomized starting piles
-- Saving game records to files
-- A graphical interface or online multiplayer
+| File | Contents |
+|---|---|
+| `Player.h` | Abstract base class |
+| `HumanPlayer.h/.cpp` | Keyboard input, with re-prompting for non-numeric input |
+| `RandomPlayer.h/.cpp` | Random legal moves using `std::mt19937` |
+| `SmartPlayer.h/.cpp` | Nim-sum strategy |
+| `NimGame.h/.cpp` | Board, move validation, turns, winner |
+| `main.cpp` | Opponent menu and game setup |
+| `Makefile` | Build rules |
